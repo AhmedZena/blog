@@ -1,11 +1,185 @@
 ---
-import Welcome from '../components/Welcome.astro';
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const recentPosts = await getCollection('blog');
+const sortedPosts = recentPosts
+  .sort((a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime())
+  .slice(0, 3);
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="Home - Simple Blog">
+  <main class="homepage">
+    <section class="hero">
+      <div class="container">
+        <h1>Welcome to Simple Blog</h1>
+        <p>A clean, fast blog built with Astro. Sharing thoughts on web development, performance, and modern technologies.</p>
+        <a href="/blog" class="cta-button">Explore All Posts</a>
+      </div>
+    </section>
+    
+    <section class="recent-posts">
+      <div class="container">
+        <h2>Recent Posts</h2>
+        {sortedPosts.length > 0 ? (
+          <div class="posts-grid">
+            {sortedPosts.map(post => (
+              <article class="post-card">
+                <h3>
+                  <a href={`/blog/${post.slug}`}>{post.data.title}</a>
+                </h3>
+                <div class="post-meta">
+                  <time datetime={post.data.pubDate.toISOString()}>
+                    {post.data.pubDate.toLocaleDateString()}
+                  </time>
+                  <span class="author">by {post.data.author}</span>
+                </div>
+                <p>{post.data.description}</p>
+                <a href={`/blog/${post.slug}`} class="read-more">Read more →</a>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p class="no-posts">No posts available yet. Check back soon!</p>
+        )}
+      </div>
+    </section>
+  </main>
 </Layout>
+
+<style>
+  .homepage {
+    min-height: calc(100vh - 80px);
+  }
+  
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+  
+  .hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 4rem 0 6rem;
+    text-align: center;
+  }
+  
+  .hero h1 {
+    font-size: 3rem;
+    margin: 0 0 1rem 0;
+    font-weight: 700;
+  }
+  
+  .hero p {
+    font-size: 1.2rem;
+    margin: 0 0 2rem 0;
+    opacity: 0.9;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  
+  .cta-button {
+    display: inline-block;
+    background: white;
+    color: #667eea;
+    padding: 1rem 2rem;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  
+  .cta-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  }
+  
+  .recent-posts {
+    padding: 4rem 0;
+    background: white;
+  }
+  
+  .recent-posts h2 {
+    text-align: center;
+    margin: 0 0 3rem 0;
+    font-size: 2.5rem;
+    color: #333;
+  }
+  
+  .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+  }
+  
+  .post-card {
+    background: #f8f9fa;
+    padding: 2rem;
+    border-radius: 8px;
+    transition: transform 0.2s;
+  }
+  
+  .post-card:hover {
+    transform: translateY(-2px);
+  }
+  
+  .post-card h3 {
+    margin: 0 0 1rem 0;
+    font-size: 1.4rem;
+  }
+  
+  .post-card h3 a {
+    text-decoration: none;
+    color: #333;
+  }
+  
+  .post-card h3 a:hover {
+    color: #667eea;
+  }
+  
+  .post-meta {
+    display: flex;
+    gap: 1rem;
+    color: #666;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+  
+  .post-card p {
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+  }
+  
+  .read-more {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  
+  .read-more:hover {
+    text-decoration: underline;
+  }
+  
+  .no-posts {
+    text-align: center;
+    color: #666;
+    font-size: 1.1rem;
+  }
+  
+  @media (max-width: 768px) {
+    .hero h1 {
+      font-size: 2rem;
+    }
+    
+    .hero p {
+      font-size: 1rem;
+    }
+    
+    .posts-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
